@@ -21,6 +21,7 @@ const icons={
 };
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="'+(['play','pause','prev','next'].includes(k)?'currentColor':'none')+'"><path d="'+icons[k]+'"/></svg>';
 document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
+const volumeNames=['','I','II','III','IV','V'];
 const pad=n=>String(n).padStart(3,'0');
 let entries=[],visible=[],active,scene,controller,playing=false,phase=0,ready=false,savedOnly=false,toastTimer;
 let saved=new Set();
@@ -100,7 +101,7 @@ async function select(e,fromHistory=false){
   reveal();saveState();
   $('next').disabled=$('prev').disabled=!visible.length||(visible.length===1&&e===visible[0]);
   if(!fromHistory&&location.hash!=='#'+e.id)history.pushState(null,'','#'+e.id);
-  $('meta').innerHTML='Volume '+(e.volume===1?'I':'II')+'<span></span>No. '+pad(e.id);
+  $('meta').innerHTML='Volume '+volumeNames[e.volume]+'<span></span>No. '+pad(e.id);
   document.title=e.title+' · Arto';$('title').textContent=e.title;$('title').classList.toggle('long',e.title.length>35);
   $('partCount').textContent=e.parts+(e.parts===1?' part':' parts');
   $('notice').hidden=true;$('model').style.visibility='hidden';
@@ -229,6 +230,16 @@ async function init(){
   try{scene=new AtlasScene(canvas)}catch{canvas.hidden=true}
   new ResizeObserver(()=>{scene?.resize();draw()}).observe($('area'));
   entries=await (await fetch('catalog.json')).json();
+  const counts=new Map();
+  for(const e of entries)counts.set(e.volume,(counts.get(e.volume)||0)+1);
+  const coverage=[];
+  for(const [v,count] of counts){
+    const name='Volume '+volumeNames[v];
+    $('volume').add(new Option(name,String(v)));
+    coverage.push(name+' ('+count+')');
+  }
+  $('total').textContent=entries.length.toLocaleString('en-US');
+  $('coverage').textContent=coverage.join(' · ')+'.';
   entries.forEach(e=>e.el=item(e));filter();
   await select(entries.find(e=>e.id===+location.hash.slice(1))||entries[8],true);
   requestAnimationFrame(tick);

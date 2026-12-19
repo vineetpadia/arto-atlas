@@ -26,7 +26,7 @@
   <div class="row"><h2>Library</h2><span id="count"></span><div class="push"></div><button id="saved" aria-pressed="false" title="Show saved models"><i data-i="bookmark"></i>Saved</button><button id="closeLib" class="mobile" aria-label="Close library" data-i="x"></button></div>
   <div class="search"><i data-i="search"></i><input type="search" id="search" autocomplete="off" placeholder="Search by name or number" aria-label="Search by name or number"><kbd>/</kbd></div>
   <div class="row menus">
-   <label><select id="volume" aria-label="Volume"><option value="0">All volumes</option><option value="1">Volume I</option><option value="2">Volume II</option></select><i data-i="down"></i></label>
+   <label><select id="volume" aria-label="Volume"><option value="0">All volumes</option></select><i data-i="down"></i></label>
    <label><select id="sort" aria-label="Sort by"><option value="id">Number</option><option value="name">Name A–Z</option><option value="parts">Most parts</option></select><i data-i="down"></i></label>
   </div>
  </section>
@@ -73,7 +73,7 @@
 </main>
 <dialog id="about">
  <div class="row"><img width="34" src="mark.svg" alt=""><h2>About Arto</h2><div class="push"></div><button id="closeInfo" data-i="x" aria-label="Close"></button></div>
- <p>Explore 960 three-dimensional studies based on I. I. Artobolevsky’s <em>Mechanisms in Modern Engineering Design</em>. The library covers Volume I (1–912) and 48 models from Volume II (930–977).</p>
+ <p>Explore <span id="total"></span> three-dimensional studies based on I. I. Artobolevsky’s <em>Mechanisms in Modern Engineering Design</em>. <span id="coverage"></span></p>
  <p>These are illustrative reconstructions. Dimensions are approximate and parts can intersect. Use them to study motion, not for fabrication or engineering analysis.</p>
  <h3>Using the atlas</h3>
  <p>Drag to rotate, scroll or pinch to zoom, and select Parts to hide components. Saved models stay in this browser.</p>
