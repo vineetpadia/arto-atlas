@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Explore the mechanics of joints, levers and linkages with interactive 3D models from the Artobolevsky collection.">
+<title>Arto — Mechanism Atlas</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/three.min.js"></script>
+<script defer src="vendor/fflate.js"></script>
+<script defer src="scene.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+<button class="mobile" id="menu" aria-label="Open library" data-i="menu"></button>
+<a class="brand" href="./"><img src="mark.svg" alt="">Arto</a><span class="divider"></span><span class="brand-sub">Mechanism Atlas</span>
+<div class="push"></div>
+<button id="info" title="About the atlas" aria-label="About the atlas"><i data-i="info"></i><span>About</span></button>
+<button id="share" title="Copy link to this model" aria-label="Copy link to this model"><i data-i="link"></i><span>Copy link</span></button>
+</header>
+<button id="scrim" aria-label="Close library" hidden></button>
+<aside id="library">
+ <section class="filters">
+  <div class="row"><h2>Library</h2><span id="count"></span><div class="push"></div><button id="saved" aria-pressed="false" title="Show saved models"><i data-i="bookmark"></i>Saved</button><button id="closeLib" class="mobile" aria-label="Close library" data-i="x"></button></div>
+  <div class="search"><i data-i="search"></i><input type="search" id="search" autocomplete="off" placeholder="Search by name or number" aria-label="Search by name or number"><kbd>/</kbd></div>
+  <div class="row menus">
+   <label><select id="volume" aria-label="Volume"><option value="0">All volumes</option><option value="1">Volume I</option><option value="2">Volume II</option></select><i data-i="down"></i></label>
+   <label><select id="sort" aria-label="Sort by"><option value="id">Number</option><option value="name">Name A–Z</option><option value="parts">Most parts</option></select><i data-i="down"></i></label>
+  </div>
+ </section>
+ <div id="list" aria-label="Mechanisms"></div>
+ <div id="empty" hidden><strong>No results</strong><p></p><button id="clear">Show all models</button></div>
+</aside>
+<main id="stage">
+ <div id="intro">
+  <div class="eyebrow" id="meta"></div>
+  <h1 id="title">Mechanism Atlas</h1>
+  <div class="row details"><button id="pieces" aria-expanded="false"><i data-i="layers"></i><span id="partCount">Parts</span><i data-i="down"></i></button><span class="divider"></span><button id="save" aria-pressed="false"><i data-i="bookmark"></i><span>Save</span></button></div>
+ </div>
+ <div id="modes" class="box">
+  <button id="solid" aria-pressed="true" title="Solid view" aria-label="Solid view"><i data-i="cube"></i><span>Solid</span></button>
+  <button id="wire" aria-pressed="false" title="Wireframe view" aria-label="Wireframe view"><i data-i="wire"></i><span>Wireframe</span></button>
+ </div>
+ <div id="area">
+  <div id="shadow"></div><canvas id="model" aria-label="Interactive 3D mechanism. Drag to rotate, scroll to zoom."></canvas>
+  <img id="fallback" hidden alt="Model preview">
+ </div>
+ <div id="notice" role="status" hidden></div>
+ <div class="rail box">
+  <button id="zoomIn" data-i="plus" title="Zoom in" aria-label="Zoom in"></button>
+  <button id="zoomOut" data-i="minus" title="Zoom out" aria-label="Zoom out"></button>
+  <hr>
+  <button id="reset" data-i="reset" title="Reset view (R)" aria-label="Reset view"></button>
+  <button id="expand" data-i="expand" title="Expand viewer" aria-label="Expand viewer"></button>
+ </div>
+ <svg id="axes" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+ <div id="bottom">
+  <div id="player" class="box">
+   <button id="prev" data-i="prev" title="Previous mechanism (←)" aria-label="Previous mechanism"></button>
+   <button id="play" data-i="play" title="Play (Space)" aria-label="Play"></button>
+   <button id="next" data-i="next" title="Next mechanism (→)" aria-label="Next mechanism"></button>
+   <input id="time" type="range" min="0" max="1000" value="0" aria-label="Motion cycle">
+   <span id="progress">0%</span>
+   <span class="divider"></span>
+   <label><select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><i data-i="down"></i></label>
+  </div>
+  <div class="hint"><i data-i="orbit"></i>Drag to rotate<span></span><i data-i="mouse"></i><span id="zoomHint">Scroll to zoom</span></div>
+ </div>
+ <section id="parts" class="box" hidden><div class="row"><strong>Assembly parts</strong><div class="push"></div><button id="allParts">Show all</button><button id="closeParts" data-i="x" aria-label="Close parts"></button></div><div id="partList"></div></section>
+ <div id="toast" hidden role="status"></div>
+</main>
+<dialog id="about">
+ <div class="row"><img width="34" src="mark.svg" alt=""><h2>About Arto</h2><div class="push"></div><button id="closeInfo" data-i="x" aria-label="Close"></button></div>
+ <p>Explore 960 three-dimensional studies based on I. I. Artobolevsky’s <em>Mechanisms in Modern Engineering Design</em>. The library covers Volume I (1–912) and 48 models from Volume II (930–977).</p>
+ <p>These are illustrative reconstructions. Dimensions are approximate and parts can intersect. Use them to study motion, not for fabrication or engineering analysis.</p>
+ <h3>Using the atlas</h3>
+ <p>Drag to rotate, scroll or pinch to zoom, and select Parts to hide components. Saved models stay in this browser.</p>
+ <div class="keys"><kbd>Space</kbd> Play or pause <kbd>← →</kbd> Browse models <kbd>R</kbd> Reset view <kbd>/</kbd> Search</div>
+ <p class="credit">Modeled in build123d · Rendered with Three.js</p>
+</dialog>
+</body></html>
