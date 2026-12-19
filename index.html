@@ -6,17 +6,18 @@
 <meta name="description" content="Explore the mechanics of joints, levers and linkages with interactive 3D models from the Artobolevsky collection.">
 <title>Arto — Mechanism Atlas</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=shuffle">
 <script defer src="vendor/three.min.js"></script>
 <script defer src="vendor/fflate.js"></script>
 <script defer src="scene.js"></script>
-<script defer src="app.js"></script>
+<script defer src="app.js?v=shuffle"></script>
 </head>
 <body>
 <header>
 <button class="mobile" id="menu" aria-label="Open library" data-i="menu"></button>
 <a class="brand" href="./"><img src="mark.svg" alt="">Arto</a><span class="divider"></span><span class="brand-sub">Mechanism Atlas</span>
 <div class="push"></div>
+<button id="random" disabled aria-label="Show me a random one" aria-keyshortcuts="S" title="Show me a random one (S)"><i data-i="shuffle"></i><span>Show me a random one</span><span class="short">Random</span></button>
 <button id="info" title="About the atlas" aria-label="About the atlas"><i data-i="info"></i><span>About</span></button>
 <button id="share" title="Copy link to this model" aria-label="Copy link to this model"><i data-i="link"></i><span>Copy link</span></button>
 </header>
@@ -36,7 +37,7 @@
 <main id="stage">
  <div id="intro">
   <div class="eyebrow" id="meta"></div>
-  <h1 id="title">Mechanism Atlas</h1>
+  <h1 id="title" aria-live="polite">Mechanism Atlas</h1>
   <div class="row details"><button id="pieces" aria-expanded="false"><i data-i="layers"></i><span id="partCount">Parts</span><i data-i="down"></i></button><span class="divider"></span><button id="save" aria-pressed="false"><i data-i="bookmark"></i><span>Save</span></button></div>
  </div>
  <div id="modes" class="box">
@@ -77,7 +78,8 @@
  <p>These are illustrative reconstructions. Dimensions are approximate and parts can intersect. Use them to study motion, not for fabrication or engineering analysis.</p>
  <h3>Using the atlas</h3>
  <p>Drag to rotate, scroll or pinch to zoom, and select Parts to hide components. Saved models stay in this browser.</p>
- <div class="keys"><kbd>Space</kbd> Play or pause <kbd>← →</kbd> Browse models <kbd>R</kbd> Reset view <kbd>/</kbd> Search</div>
+ <p>Use the shuffle button to pick another mechanism from the current results.</p>
+ <div class="keys"><kbd>Space</kbd> Play or pause <kbd>← →</kbd> Browse models <kbd>R</kbd> Reset view <kbd>/</kbd> Search <kbd>S</kbd> Random model</div>
  <p class="credit">Modeled in build123d · Rendered with Three.js</p>
 </dialog>
 </body></html>

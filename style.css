@@ -15,6 +15,8 @@ header{grid-column:1/-1;border-bottom:1px solid var(--line);padding:0 26px;gap:1
 .brand{gap:9px;color:#141e32;text-decoration:none;font-size:27px;letter-spacing:-1.2px;font-weight:740}.brand img{width:35px}
 .brand-sub{font-weight:500;color:#546176;font-size:16px;letter-spacing:-.3px}
 header button{height:37px;padding:0 10px}#share{border:1px solid #d5dce6;padding:0 14px;box-shadow:0 1px 2px #20335409}#info{color:#536175}
+#random{background:var(--light);color:#194fc9;padding:0 14px;white-space:nowrap;font-weight:600}
+#random:hover:enabled{background:#dce8ff}#random .short{display:none}
 aside{background:white;min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line);z-index:3}
 .filters{padding:23px 20px 16px;border-bottom:1px solid var(--line)}
 .row{gap:9px}h2{font-size:20px;letter-spacing:-.5px;margin:0}#count{font-size:12px;color:#536178;font-weight:600;background:#eef1f5;padding:3px 8px;border-radius:6px;font-variant-numeric:tabular-nums}
@@ -80,6 +82,7 @@ dialog p{line-height:1.6;color:#49596f}dialog h3{margin-bottom:-6px}.keys{displa
  aside{position:fixed;left:0;inset-block:0;width:min(365px,92vw);display:none;z-index:8}
  body.open aside{display:flex}body.open #scrim{display:block!important;position:fixed;inset:0;z-index:7;border-radius:0}
  #search{font-size:16px}#share,#info{padding:0 8px}header button span{display:none}
+ #random{padding:0 11px}#random .short{display:inline}
  #intro{top:24px;left:5%}h1{font-size:26px}h1.long{font-size:21px}.eyebrow{font-size:11px;gap:8px}
  #modes{top:22px;right:4%}#modes button{padding:0 8px}
  #area{inset:22% 10% 21% 4%}.rail{right:3%;top:53%}.rail button{width:31px;height:34px}
@@ -88,5 +91,7 @@ dialog p{line-height:1.6;color:#49596f}dialog h3{margin-bottom:-6px}.keys{displa
  #player button{width:27px}#speed{width:56px}#progress{font-size:12px}.hint{margin-top:13px;font-size:12px}
  #parts{left:5%;top:145px}.details{font-size:13px}
 }
-@media(max-width:470px){#intro{max-width:90%;width:90%}.eyebrow{height:26px}h1{margin-top:14px;margin-bottom:6px;font-size:24px}h1.long{font-size:19px}#area{inset:26% 12% 23% 3%}#modes{top:16px}#modes button{height:29px}#toast{width:max-content;max-width:85%;top:28%}.brand-sub{font-size:13px}}
+@media(max-width:520px){header .divider,.brand-sub{display:none}}
+@media(max-width:360px){header{gap:5px;padding:0 7px}#random{gap:5px;padding:0 8px}}
+@media(max-width:470px){#intro{max-width:90%;width:90%}.eyebrow{height:26px}h1{margin-top:14px;margin-bottom:6px;font-size:24px}h1.long{font-size:19px}#area{inset:26% 12% 23% 3%}#modes{top:16px}#modes button{height:29px}#toast{width:max-content;max-width:85%;top:28%}}
 @media(max-height:620px){#axes,.hint,.details{display:none}#area{inset:20% 12% 19%}#intro,#modes{top:10px}h1,h1.long{font-size:19px;margin:3px 0;max-height:45px;overflow:auto;pointer-events:auto}#bottom{bottom:9px;width:min(440px,78%)}#player{padding:5px 9px}#player #play{width:32px;height:32px}}
