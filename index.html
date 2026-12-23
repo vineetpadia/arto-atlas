@@ -6,11 +6,12 @@
 <meta name="description" content="Explore the mechanics of joints, levers and linkages with interactive 3D models from the Artobolevsky collection.">
 <title>Arto — Mechanism Atlas</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=shuffle">
+<link rel="stylesheet" href="style.css?v=display1">
 <script defer src="vendor/three.min.js"></script>
 <script defer src="vendor/fflate.js"></script>
-<script defer src="scene.js?v=2721"></script>
-<script defer src="app.js?v=shuffle"></script>
+<script defer src="scene.js?v=display1"></script>
+<script defer src="settings.js?v=display1"></script>
+<script defer src="app.js?v=display1"></script>
 </head>
 <body>
 <header>
@@ -19,6 +20,7 @@
 <div class="push"></div>
 <button id="random" disabled aria-label="Show me a random one" aria-keyshortcuts="S" title="Show me a random one (S)"><i data-i="shuffle"></i><span>Show me a random one</span><span class="short">Random</span></button>
 <button id="info" title="About the atlas" aria-label="About the atlas"><i data-i="info"></i><span>About</span></button>
+<button id="settingsButton" aria-expanded="false" title="Display settings (D)" aria-label="Display settings"><i data-i="sliders"></i><span>Display</span></button>
 <button id="share" title="Copy link to this model" aria-label="Copy link to this model"><i data-i="link"></i><span>Copy link</span></button>
 </header>
 <button id="scrim" aria-label="Close library" hidden></button>
@@ -43,6 +45,8 @@
  <div id="modes" class="box">
   <button id="solid" aria-pressed="true" title="Solid view" aria-label="Solid view"><i data-i="cube"></i><span>Solid</span></button>
   <button id="wire" aria-pressed="false" title="Wireframe view" aria-label="Wireframe view"><i data-i="wire"></i><span>Wireframe</span></button>
+  <button id="edges" aria-pressed="true" title="Edge lines (E)" aria-label="Edge lines"><i data-i="edges"></i><span>Edges</span></button>
+  <button id="cut" aria-pressed="false" title="Section view (X)" aria-label="Section view"><i data-i="cut"></i><span>Section</span></button>
  </div>
  <div id="area">
   <div id="shadow"></div><canvas id="model" aria-label="Interactive 3D mechanism. Drag to rotate, scroll to zoom."></canvas>
@@ -53,6 +57,12 @@
   <button id="zoomIn" data-i="plus" title="Zoom in" aria-label="Zoom in"></button>
   <button id="zoomOut" data-i="minus" title="Zoom out" aria-label="Zoom out"></button>
   <hr>
+  <button id="front" title="Front view (as in the book)" aria-label="Front view">Fr</button>
+  <button id="topView" title="Top view" aria-label="Top view">Top</button>
+  <button id="side" title="Side view" aria-label="Side view">Side</button>
+  <button id="iso" title="Isometric view" aria-label="Isometric view">Iso</button>
+  <hr>
+  <button id="shot" data-i="camera" title="Save image" aria-label="Save image"></button>
   <button id="reset" data-i="reset" title="Reset view (R)" aria-label="Reset view"></button>
   <button id="expand" data-i="expand" title="Expand viewer" aria-label="Expand viewer"></button>
  </div>
@@ -70,6 +80,7 @@
   <div class="hint"><i data-i="orbit"></i>Drag to rotate<span></span><i data-i="mouse"></i><span id="zoomHint">Scroll to zoom</span></div>
  </div>
  <section id="parts" class="box" hidden><div class="row"><strong>Assembly parts</strong><div class="push"></div><button id="allParts">Show all</button><button id="closeParts" data-i="x" aria-label="Close parts"></button></div><div id="partList"></div></section>
+ <section id="settings" class="box" hidden aria-label="Display settings"><div class="row head"><strong>Display settings</strong><div class="push"></div><button id="defaults">Reset all</button><button id="closeSettings" data-i="x" aria-label="Close display settings"></button></div><div id="settingsBody"></div><p>Drag to rotate. Right-drag or Shift-drag to move. Click a colour square under Parts to recolour a part.</p></section>
  <div id="toast" hidden role="status"></div>
 </main>
 <dialog id="about">
@@ -79,7 +90,7 @@
  <h3>Using the atlas</h3>
  <p>Drag to rotate, scroll or pinch to zoom, and select Parts to hide components. Saved models stay in this browser.</p>
  <p>Use the shuffle button to pick another mechanism from the current results.</p>
- <div class="keys"><kbd>Space</kbd> Play or pause <kbd>← →</kbd> Browse models <kbd>R</kbd> Reset view <kbd>/</kbd> Search <kbd>S</kbd> Random model</div>
+ <div class="keys"><kbd>Space</kbd> Play or pause <kbd>← →</kbd> Browse models <kbd>R</kbd> Reset view <kbd>D</kbd> Display settings <kbd>E</kbd> Edges <kbd>X</kbd> Section <kbd>/</kbd> Search <kbd>S</kbd> Random model</div>
  <p class="credit">Modeled in build123d · Rendered with Three.js</p>
 </dialog>
 </body></html>

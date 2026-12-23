@@ -6,6 +6,8 @@ Explore 2,721 animated CAD studies based on I. I. Artobolevsky’s *Mechanisms i
 
 Choose **Show me a random one** (or **Random** on mobile) to open a different mechanism. The pick follows the current search, volume and Saved filters.
 
+**Display** opens live settings: visual style (edge lines, hidden lines, wireframe, X-ray), automatic part colouring, materials, section view, backgrounds and projection. Choices stay in your browser.
+
 Search by name or number, filter by volume, select parts to hide, or switch to a wireframe view. Drag to rotate, scroll or pinch to zoom, and use the playback slider to inspect the motion. Bookmarks are stored locally in your browser. Share a model with **Copy link**.
 
 | Key | Action |
@@ -14,6 +16,7 @@ Search by name or number, filter by volume, select parts to hide, or switch to a
 | Left / right | Previous or next result |
 | S | Random result |
 | R | Reset orientation and zoom |
+| D / E / X | Display settings / edge lines / section view |
 | / | Focus search |
 
 ## Local preview

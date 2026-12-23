@@ -2,6 +2,10 @@
 const $=id=>document.getElementById(id);
 const icons={
  menu:'M3 6h18M3 12h18M3 18h18',x:'M6 6l12 12M18 6 6 18',
+ sliders:'M4 6h10m4 0h2M4 12h2m4 0h10M4 18h12m4 0h0M16 4v4M8 10v4M18 16v4',
+ edges:'M4 8l8-4 8 4v8l-8 4-8-4ZM4 8l8 4 8-4M12 12v8',
+ cut:'M12 2 3 7v10l9 5 9-5V7ZM4 19 20 5',
+ camera:'M4 8h3l2-3h6l2 3h3v11H4ZM15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.3',
  shuffle:'M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3.5-1.4 5-3.4m4-5.2C15.5 7.4 17 6 19 6h2m-3-3 3 3-3 3',
  link:'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 1 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 1 0 7 7l1.7-1.7',
@@ -81,20 +85,23 @@ function play(on){
 function showParts(){
   $('partList').replaceChildren();
   for(const p of scene.body.children){
-    const label=document.createElement('label');
-    label.innerHTML='<input type="checkbox" checked><span class="swatch"></span>';
-    label.append(document.createTextNode(p.name));
-    label.querySelector('span').style.backgroundColor='#'+p.material.color.getHexString();
-    label.firstChild.onchange=()=>{p.visible=label.firstChild.checked;draw()};
+    const label=document.createElement('label'),box=document.createElement('input'),colour=document.createElement('input');
+    box.type='checkbox';box.checked=p.visible;
+    colour.type='color';colour.className='swatch';colour.title='Change colour';
+    colour.value='#'+p.material.color.getHexString();
+    label.append(box,colour,document.createTextNode(p.name));
+    box.onchange=()=>{p.visible=box.checked;draw()};
+    colour.oninput=()=>{scene.custom[p.name]=colour.value;scene.apply();draw()};
     $('partList').append(label);
   }
 }
 function parts(open){
+  if(open){settings(false);showParts()}
   $('parts').hidden=!open;$('pieces').setAttribute('aria-expanded',open);
   if(open)$('parts').style.top=($('intro').offsetTop+$('intro').offsetHeight+8)+'px';
 }
 function controls(on){
-  for(const k of ['pieces','zoomIn','zoomOut','solid','wire','reset'])$(k).disabled=!on;
+  for(const k of ['pieces','zoomIn','zoomOut','solid','wire','reset','edges','cut','front','topView','side','iso','shot'])$(k).disabled=!on;
   for(const k of ['time','play','speed'])$(k).disabled=!on||!scene?.moving;
 }
 async function select(e,fromHistory=false){
@@ -102,6 +109,7 @@ async function select(e,fromHistory=false){
   showLibrary(false);parts(false);play(false);phase=0;ready=false;controls(false);timeline();
   controller?.abort();const {signal}=controller=new AbortController();
   active?.el.classList.remove('active');active?.el.removeAttribute('aria-current');
+  if(scene)scene.custom={};
   active=e;e.el.classList.add('active');e.el.setAttribute('aria-current','true');
   reveal();saveState();
   updateNavigation();
@@ -137,7 +145,12 @@ function timeline(){
 function draw(){if(ready)scene.draw(phase)}
 let last=0;
 function tick(now){
-  if(playing){phase=(phase+Math.min(70,now-last)*Number($('speed').value)/6500)%1;timeline();draw()}
+  let dirty=false;
+  if(playing){phase=(phase+Math.min(70,now-last)*Number($('speed').value)/6500)%1;timeline();dirty=true}
+  if(display.turntable&&ready&&!pointers.size){
+    scene.root.rotateOnWorldAxis(new T.Vector3(0,1,0),Math.min(70,now-last)*.0004);dirty=true;axes();
+  }
+  if(dirty)draw();
   last=now;requestAnimationFrame(tick);
 }
 function axes(){
@@ -152,10 +165,17 @@ function axes(){
 function zoom(factor){
   if(!ready)return;scene.zoom=Math.max(.3,Math.min(7,scene.zoom*factor));scene.resize();draw();
 }
-function mode(wire){
-  scene.wire=wire;pressed('solid',!wire);pressed('wire',wire);
-  for(const p of scene.body.children)p.material.wireframe=wire;
-  draw();
+function mode(wire){setDisplay({style:wire?'wireframe':'shadedEdges'})}
+function syncButtons(){
+  pressed('wire',display.style==='wireframe');pressed('solid',display.style!=='wireframe');
+  pressed('edges',display.style!=='shaded');pressed('cut',display.section);
+  if(ready&&!$('parts').hidden)showParts();
+}
+function settings(open){
+  if(open)parts(false);
+  $('settings').hidden=!open;$('settingsButton').setAttribute('aria-expanded',open);
+  document.body.classList.toggle('tuning',open);
+  requestAnimationFrame(()=>{scene?.resize();draw()});
 }
 function wide(){
   const on=document.body.classList.toggle('wide');
@@ -191,6 +211,21 @@ $('time').oninput=()=>{play(false);phase=$('time').value/1000;timeline();draw()}
 $('reset').onclick=()=>{scene.home();draw();axes()};
 $('zoomIn').onclick=()=>zoom(1.24);$('zoomOut').onclick=()=>zoom(1/1.24);
 $('wire').onclick=()=>mode(true);$('solid').onclick=()=>mode(false);
+$('edges').onclick=()=>setDisplay({style:display.style==='shaded'?'shadedEdges':'shaded'});
+$('cut').onclick=()=>setDisplay({section:!display.section});
+$('settingsButton').onclick=()=>settings($('settings').hidden);
+$('closeSettings').onclick=()=>settings(false);
+$('defaults').onclick=()=>{if(scene)scene.custom={};$('opt-preset').value='';setDisplay(Object.assign({},DISPLAY_DEFAULTS))};
+for(const [id,name] of [['front','front'],['topView','top'],['side','right'],['iso','iso']])$(id).onclick=()=>{scene.view(name);draw();axes()};
+$('shot').onclick=()=>{
+  // Draw and copy in the same task, before the browser clears the canvas.
+  draw();
+  const sheet=document.createElement('canvas');sheet.width=canvas.width;sheet.height=canvas.height;
+  const ctx=sheet.getContext('2d');
+  ctx.fillStyle={dark:'#111827',blueprint:'#12386b'}[display.background]||'#fff';ctx.fillRect(0,0,sheet.width,sheet.height);
+  ctx.drawImage(canvas,0,0);
+  const a=document.createElement('a');a.download='arto-'+pad(active.id)+'.png';a.href=sheet.toDataURL('image/png');a.click();
+};
 $('pieces').onclick=()=>parts($('parts').hidden);
 $('closeParts').onclick=()=>parts(false);
 $('allParts').onclick=()=>{for(const p of scene.body.children)p.visible=true;showParts();draw()};
@@ -205,7 +240,8 @@ window.addEventListener('popstate',()=>select(entries.find(e=>e.id===+location.h
 window.addEventListener('keydown',e=>{
   if($('about').open||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Escape'){
-    if(!$('parts').hidden)parts(false);
+    if(!$('settings').hidden)settings(false);
+    else if(!$('parts').hidden)parts(false);
     else if(document.body.classList.contains('open'))showLibrary(false);
     else if(document.body.classList.contains('wide'))wide();
     return;
@@ -216,8 +252,13 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Space'&&e.target!==$('random')){e.preventDefault();play(!playing)}
   if(e.key.toLowerCase()==='s'&&!e.repeat)$('random').click();
   if(e.key.toLowerCase()==='r')$('reset').click();
+  if(e.key.toLowerCase()==='d')$('settingsButton').click();
+  if(e.key.toLowerCase()==='e')$('edges').click();
+  if(e.key.toLowerCase()==='x')$('cut').click();
 });
 const canvas=$('model'),pointers=new Map();
+function pan(dx,dy){scene.pan.x-=dx*scene.unit;scene.pan.y+=dy*scene.unit;scene.resize();draw()}
+canvas.oncontextmenu=e=>e.preventDefault();
 function gap(){const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
 canvas.onpointerdown=e=>{
   parts(false);canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -226,7 +267,8 @@ canvas.onpointermove=e=>{
   const p=pointers.get(e.pointerId);if(!ready||!p)return;
   const d=pointers.size===2?gap():0,dx=e.clientX-p.x,dy=e.clientY-p.y;
   p.x=e.clientX;p.y=e.clientY;
-  if(d>0){zoom(gap()/d);return}
+  if(d>0){zoom(gap()/d);pan(dx/2,dy/2);return}
+  if(e.shiftKey||e.buttons&6){pan(dx,dy);return}
   scene.root.rotateOnWorldAxis(new T.Vector3(0,1,0),dx*.009);
   scene.root.rotateOnWorldAxis(new T.Vector3(1,0,0),dy*.009);
   draw();axes();
@@ -237,7 +279,9 @@ canvas.ondblclick=()=>$('reset').click();
 canvas.addEventListener('webglcontextrestored',()=>requestAnimationFrame(()=>{scene?.resize();draw()}));
 if(navigator.maxTouchPoints)$('zoomHint').textContent='Pinch to zoom';
 async function init(){
-  try{scene=new AtlasScene(canvas)}catch{canvas.hidden=true}
+  buildPanel();paintPage();
+  try{scene=new AtlasScene(canvas,false,display)}catch{canvas.hidden=true}
+  syncButtons();
   new ResizeObserver(()=>{scene?.resize();draw()}).observe($('area'));
   entries=await (await fetch('catalog.json')).json();
   const counts=new Map();
