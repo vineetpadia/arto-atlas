@@ -54,7 +54,12 @@ class AtlasScene{
   }
   home(){
     const e=this.entry;this.zoom=1;
-    this.root.rotation.set(...(e.flat?[.24,-.30,.06]:e.volume===2?[-1.03,.18,-.55]:[.47,-.59,.02]));
+    if(e.view){
+      const [right,up]=e.view.map(v=>new T.Vector3(...v).normalize()),front=new T.Vector3().crossVectors(right,up).normalize();
+      up.crossVectors(front,right);
+      this.root.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(right,up,front)).invert()
+        .premultiply(new T.Quaternion().setFromEuler(new T.Euler(.24,-.30,0)));
+    }else this.root.rotation.set(...(e.flat?[.24,-.30,.06]:e.volume===2?[-1.03,.18,-.55]:[.47,-.59,.02]));
     this.measure();this.resize();
   }
   measure(){

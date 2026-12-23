@@ -2,7 +2,7 @@
 
 [Open the interactive atlas](https://vineetpadia.github.io/arto-atlas/)
 
-Explore 972 animated CAD studies based on I. I. Artobolevsky’s *Mechanisms in Modern Engineering Design*. Volume I includes entries 1–912. Volume II includes entries 913–918 and 930–977. Volume III includes entries 2289–2294. The models are illustrative drafts with estimated dimensions and sampled motion. They are unsuitable for fabrication or engineering analysis.
+Explore 2,721 animated CAD studies based on I. I. Artobolevsky’s *Mechanisms in Modern Engineering Design*, across Volumes I–V. Coverage of Volumes II–V is partial. The models are illustrative drafts with estimated dimensions and sampled motion. They are unsuitable for fabrication or engineering analysis.
 
 Choose **Show me a random one** (or **Random** on mobile) to open a different mechanism. The pick follows the current search, volume and Saved filters.
 
