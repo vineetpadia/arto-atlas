@@ -3,7 +3,7 @@ const T=THREE;
 const DISPLAY_DEFAULTS={
   style:'shadedEdges',edgeWidth:1.2,edgeColor:'#0b1220',crease:30,tangent:false,silhouette:true,
   colors:'original',material:'satin',brightness:1,frameOpacity:1,
-  background:'paper',shadow:true,occlusion:false,axes:true,
+  background:'white',shadow:false,occlusion:false,axes:false,
   projection:'ortho',quality:2,turntable:false,
   section:false,sectionAxis:'front',sectionDepth:0,sectionFlip:false
 };
