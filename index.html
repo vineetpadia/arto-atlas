@@ -6,7 +6,7 @@
 <meta name="description" content="Explore the mechanics of joints, levers and linkages with interactive 3D models from the Artobolevsky collection.">
 <title>Arto — Mechanism Atlas</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=focus1">
+<link rel="stylesheet" href="style.css?v=compact2">
 <script defer src="vendor/three.min.js"></script>
 <script defer src="vendor/fflate.js"></script>
 <script defer src="scene.js?v=focus1"></script>
@@ -17,9 +17,7 @@
 <header>
 <a class="brand" href="./"><img src="mark.svg" alt="">Arto</a>
 <button id="menu" aria-controls="library" aria-expanded="false"><i data-i="search"></i>Library</button>
-<div class="push"></div>
-<button id="settingsButton" aria-expanded="false" title="Display settings (D)" aria-label="Display settings"><i data-i="sliders"></i>View</button>
-<button popovertarget="actions" aria-label="More actions" title="More actions">•••</button>
+</header>
 <div id="actions" popover>
 <button id="save" aria-pressed="false"><i data-i="bookmark"></i><span>Save</span></button>
 <button id="random" disabled aria-label="Show me a random one" aria-keyshortcuts="S" title="Show me a random one (S)"><i data-i="shuffle"></i><span>Random model</span></button>
@@ -27,7 +25,6 @@
 <button id="shot" title="Save image"><i data-i="camera"></i>Save image</button>
 <button id="share" title="Copy link to this model" aria-label="Copy link to this model"><i data-i="link"></i><span>Copy link</span></button>
 </div>
-</header>
 <button id="scrim" aria-label="Close library" hidden></button>
 <aside id="library">
  <section class="filters">
@@ -71,8 +68,10 @@
    <button id="next" data-i="next" title="Next mechanism (→)" aria-label="Next mechanism"></button>
    <input id="time" type="range" min="0" max="1000" value="0" aria-label="Motion cycle">
    <span id="progress">0%</span>
-   <button id="reset" data-i="reset" title="Reset view (R)" aria-label="Reset view"></button>
    <label><select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><i data-i="down"></i></label>
+   <button id="reset" data-i="reset" title="Reset view (R)" aria-label="Reset view"></button>
+   <button id="settingsButton" aria-controls="settings" aria-expanded="false" title="Display settings (D)" aria-label="Display settings"><i data-i="sliders"></i></button>
+   <button popovertarget="actions" aria-label="More actions" title="More actions">•••</button>
   </div>
   <div class="hint"><i data-i="orbit"></i>Drag to rotate<span></span><i data-i="mouse"></i><span id="zoomHint">Scroll to zoom</span></div>
  </div>
