@@ -21,6 +21,10 @@ Search by name or number, filter by volume, select parts to hide, or switch to a
 | D / E / X | Display settings / edge lines / section view |
 | / | Focus search |
 
+## Playback
+
+Rigid parts follow a screw motion between poses so a rotating shaft stays on its axis. Some assemblies use extra samples near rapid changes. On cropped chain runs, a link leaving one end reappears at the other without crossing through the wheel. A cycle may still restart from a different end pose. These animations do not simulate contact forces.
+
 ## Local preview
 
 Run `python3 -m http.server 8000` from the repository root, then open [localhost](http://localhost:8000/). The viewer loads one compressed model at a time. A WebGL-capable browser is required for interactive 3D.

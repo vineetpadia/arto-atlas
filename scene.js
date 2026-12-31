@@ -290,6 +290,52 @@ function makeOcclusion(renderer){
     renderer.autoClear=false;renderer.render(layer,screen);renderer.autoClear=true;
   };
 }
+// Interpolate a rigid displacement, not its origin and orientation separately.
+// In the plane normal to the relative rotation axis the endpoint chord must
+// be multiplied by (exp(i*t*angle)-1)/(exp(i*angle)-1). Translation along
+// the axis stays linear. This preserves off-origin pivots without guessing
+// a joint from the part's shape, and works with either quaternion sign.
+function sampleMotion(p,fraction,q,v){
+  const {track,times}=p.userData;
+  const last=track.length-1;
+  let i=0,t=0;
+  if(times){
+    // Extra samples at fast turns and path changes. Equal timestamps mark
+    // two sides of a cut (e.g. recycling a link at a cropped chain end).
+    let hi=last+1;
+    while(i+1<hi){const m=(i+hi)>>1;if(times[m]<=fraction)i=m;else hi=m}
+    if(i<last)t=(fraction-times[i])/(times[i+1]-times[i]);
+  }else{
+    const frame=fraction*last;
+    i=Math.floor(frame);t=frame-i;
+  }
+  const a=track[i],b=track[i+1];
+  p.position.fromArray(a);p.quaternion.fromArray(a,3).normalize();p.scale.fromArray(a,7);
+  if(!t||!b)return;
+  p.scale.lerp(v.fromArray(b,7),t);
+  const d=v.fromArray(b).sub(p.position);
+  q.fromArray(b,3).normalize();
+  const left=p.quaternion;
+  const sign=left.dot(q)<0?-1:1;
+  // Vector part of q * inverse(left), in world coordinates.
+  const x=sign*(q.x*left.w-q.w*left.x-q.y*left.z+q.z*left.y);
+  const y=sign*(q.y*left.w-q.w*left.y-q.z*left.x+q.x*left.z);
+  const z=sign*(q.z*left.w-q.w*left.z-q.x*left.y+q.y*left.x);
+  const sinHalf=Math.hypot(x,y,z);
+  if(sinHalf<1e-8 || a[7]!==b[7] || a[8]!==b[8] || a[9]!==b[9]){
+    p.position.addScaledVector(d,t);
+  }else{
+    const half=Math.atan2(sinHalf,Math.abs(left.dot(q)));
+    const scale=Math.sin(t*half)/sinHalf;
+    const real=scale*Math.cos((t-1)*half),imag=scale*Math.sin((t-1)*half)/sinHalf;
+    const axial=(t-real)*(x*d.x+y*d.y+z*d.z)/(sinHalf*sinHalf);
+    p.position.x+=real*d.x+axial*x+imag*(y*d.z-z*d.y);
+    p.position.y+=real*d.y+axial*y+imag*(z*d.x-x*d.z);
+    p.position.z+=real*d.z+axial*z+imag*(x*d.y-y*d.x);
+  }
+  left.slerp(q,t);
+}
+
 class AtlasScene{
   constructor(canvas,thumb=false,options={}){
     this.thumb=thumb;this.canvas=canvas;
@@ -314,13 +360,8 @@ class AtlasScene{
     this.zoom=1;this.pan={x:0,y:0};this.custom={};
   }
   pose(fraction){
-    for(const p of this.body.children){
-      const track=p.userData.track, frame=fraction*(track.length-1);
-      const index=Math.floor(frame),mix=frame-index, left=track[index],right=track[index+1]||left;
-      p.position.fromArray(left).lerp(this.vec.fromArray(right),mix);
-      p.quaternion.fromArray(left,3).slerp(this.q.fromArray(right,3),mix);
-      p.scale.fromArray(left,7).lerp(this.vec.fromArray(right,7),mix);
-    }
+    const t=Math.min(1,Math.max(0,fraction));
+    for(const p of this.body.children)sampleMotion(p,t,this.q,this.vec);
   }
   dispose(){
     for(const p of this.body.children){
@@ -335,6 +376,7 @@ class AtlasScene{
       const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
       g.setIndex(indices);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
       const p=new T.Mesh(g,new T.MeshStandardMaterial());p.name=name;p.userData.track=data.tracks[m];
+      p.userData.times=data.times?.[m];
       p.userData.source=palette[c]||c;p.userData.group=m;
       p.userData.fixed=data.tracks[m].length===1;
       this.body.add(p);
