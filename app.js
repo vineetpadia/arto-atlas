@@ -72,7 +72,7 @@ function filter(){
 }
 function item(e){
   const b=document.createElement('button');b.className='item';b.title=e.title;
-  b.innerHTML='<img alt="" loading="lazy" src="thumbs/'+e.id+'.webp?v='+e.version+'-views1"><span><span class="num">'+pad(e.id)+'</span><span class="name"></span></span><i class="pin" hidden>'+icon('bookmark')+'</i>';
+  b.innerHTML='<img alt="" loading="lazy" src="thumbs/'+e.id+'.webp?v='+e.version+'-views2"><span><span class="num">'+pad(e.id)+'</span><span class="name"></span></span><i class="pin" hidden>'+icon('bookmark')+'</i>';
   b.querySelector('.name').textContent=e.title;
   b.lastElementChild.hidden=!saved.has(e.id);
   b.onclick=()=>select(e);return b;
@@ -135,7 +135,7 @@ async function select(e,fromHistory=false){
   document.title=e.title+' · Arto';$('title').textContent=e.title;$('title').classList.toggle('long',e.title.length>35);
   $('partCount').textContent=e.parts+(e.parts===1?' part':' parts');
   $('notice').hidden=true;$('model').style.visibility='hidden';
-  $('fallback').src='thumbs/'+e.id+'.webp?v='+e.version+'-views1';$('fallback').hidden=true;
+  $('fallback').src='thumbs/'+e.id+'.webp?v='+e.version+'-views2';$('fallback').hidden=true;
   const timer=setTimeout(()=>{if(!signal.aborted&&!ready){$('notice').textContent='Loading model…';$('notice').hidden=false}},300);
   try{
     if(!scene)throw Error('WebGL unavailable');
@@ -288,7 +288,7 @@ async function init(){
   try{scene=new AtlasScene(canvas,false,display)}catch{canvas.hidden=true}
   syncButtons();
   new ResizeObserver(()=>{scene?.resize();draw()}).observe($('area'));
-  entries=await (await fetch('catalog.json?v=views1')).json();
+  entries=await (await fetch('catalog.json?v=views2')).json();
   const counts=new Map();
   for(const e of entries)counts.set(e.volume,(counts.get(e.volume)||0)+1);
   const coverage=[];
