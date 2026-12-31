@@ -72,7 +72,7 @@ function filter(){
 }
 function item(e){
   const b=document.createElement('button');b.className='item';b.title=e.title;
-  b.innerHTML='<img alt="" loading="lazy" src="thumbs/'+e.id+'.webp?v='+e.version+'"><span><span class="num">'+pad(e.id)+'</span><span class="name"></span></span><i class="pin" hidden>'+icon('bookmark')+'</i>';
+  b.innerHTML='<img alt="" loading="lazy" src="thumbs/'+e.id+'.webp?v='+e.version+'-views1"><span><span class="num">'+pad(e.id)+'</span><span class="name"></span></span><i class="pin" hidden>'+icon('bookmark')+'</i>';
   b.querySelector('.name').textContent=e.title;
   b.lastElementChild.hidden=!saved.has(e.id);
   b.onclick=()=>select(e);return b;
@@ -135,7 +135,7 @@ async function select(e,fromHistory=false){
   document.title=e.title+' · Arto';$('title').textContent=e.title;$('title').classList.toggle('long',e.title.length>35);
   $('partCount').textContent=e.parts+(e.parts===1?' part':' parts');
   $('notice').hidden=true;$('model').style.visibility='hidden';
-  $('fallback').src='thumbs/'+e.id+'.webp';$('fallback').hidden=true;
+  $('fallback').src='thumbs/'+e.id+'.webp?v='+e.version+'-views1';$('fallback').hidden=true;
   const timer=setTimeout(()=>{if(!signal.aborted&&!ready){$('notice').textContent='Loading model…';$('notice').hidden=false}},300);
   try{
     if(!scene)throw Error('WebGL unavailable');
