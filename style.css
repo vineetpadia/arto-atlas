@@ -40,6 +40,10 @@ main{grid-area:1/2/3/3;position:relative;isolation:isolate;overflow:hidden;backg
 .eyebrow span{width:4px;height:4px;border-radius:100%;background:#8a9ab8}
 h1{grid-area:2/1/3/-1;font-size:clamp(17px,1.4vw,22px);letter-spacing:-.025em;line-height:1.2;margin:2px 0;text-wrap:balance}
 h1.long{font-size:clamp(16px,1.25vw,19px)}
+#intro #reveal{font-size:12px;font-weight:600;white-space:nowrap;border:1px solid #91a4bd80;border-radius:20px;padding:3px 9px}
+#intro #reveal[aria-pressed=true]{color:#164fc5;background:#e6efff;border-color:#a7c4ff}
+#intro #reveal[aria-pressed=true]::before{content:'✓ ';}
+@media(max-width:420px){#intro:has(#reveal:not([hidden])){column-gap:5px}#intro:has(#reveal:not([hidden])) .details{gap:3px}#intro:has(#reveal:not([hidden])) .eyebrow{letter-spacing:0;gap:4px}#intro #reveal{padding:3px 6px}}
 .details{gap:12px;color:#55647a;pointer-events:auto;width:max-content;font-size:14px}
 .details button{padding:4px 5px}.details button:first-child{margin-left:-5px}.details svg{width:16px}.details [data-i=down] svg{width:13px}.details .divider{height:14px;background:#cbd4e0}
 #save[aria-pressed=true]{color:var(--blue)}

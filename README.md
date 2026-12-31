@@ -21,6 +21,14 @@ Search by name or number, filter by volume, select parts to hide, or switch to a
 | D / E / X | Display settings / edge lines / section view |
 | / | Focus search |
 
+## Starting views
+
+Each study has a recommended angle based on component visibility, motion and comparison with the printed diagram. **Other angle** (V) offers another perspective. **Recommended** (R) restores the starting camera. Front, side, top and isometric views remain available.
+
+Where a casing obscures the mechanism, **See inside** makes selected parts translucent. Switch it off to see their solid surfaces; this preference carries over to other models. Manual sections and line-drawing modes override this effect. No geometry is removed.
+
+`catalog.json` stores `home` as three XYZ Euler angles in radians relative to the drawing basis, followed by any translucent part indices. `alternate` contains just the other three angles. Recheck both views and the indices when replacing a model, especially if part order changes.
+
 ## Playback
 
 Rigid parts follow a screw motion between poses so a rotating shaft stays on its axis. Some assemblies use extra samples near rapid changes. On cropped chain runs, a link leaving one end reappears at the other without crossing through the wheel. A cycle may still restart from a different end pose. These animations do not simulate contact forces.

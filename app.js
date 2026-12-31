@@ -88,6 +88,16 @@ function play(on){
   $('play').title=(playing?'Pause':'Play')+' (Space)';
   $('play').setAttribute('aria-label',playing?'Pause':'Play');
 }
+function syncReveal(){
+  const el=$('reveal');
+  el.hidden=!ready||!scene?.revealParts?.size||display.section||!['shadedEdges','shaded'].includes(display.style);
+  pressed('reveal',display.reveal);
+  if(!el.hidden){
+    const names=scene.body.children.filter((p,i)=>scene.revealParts.has(i)).map(p=>p.name);
+    el.title=(display.reveal?'Restore opacity: ':'Make translucent: ')+names.join(', ');
+  }
+}
+$('reveal').onclick=()=>setDisplay({reveal:!display.reveal});
 function showParts(){
   $('partList').replaceChildren();
   for(const p of scene.body.children){
@@ -107,12 +117,13 @@ function parts(open){
   if(open)$('parts').style.top=($('intro').offsetTop+$('intro').offsetHeight+8)+'px';
 }
 function controls(on){
-  for(const k of ['pieces','zoomIn','zoomOut','reset','front','topView','side','iso','shot'])$(k).disabled=!on;
+  for(const k of ['pieces','zoomIn','zoomOut','reset','front','topView','side','iso','recommended','alternate','shot'])$(k).disabled=!on;
   for(const k of ['time','play','speed'])$(k).disabled=!on||!scene?.moving;
 }
 async function select(e,fromHistory=false){
   if(!e)return;
   showLibrary(false);parts(false);play(false);phase=0;ready=false;controls(false);timeline();
+  syncReveal();
   controller?.abort();const {signal}=controller=new AbortController();
   active?.el.classList.remove('active');active?.el.removeAttribute('aria-current');
   if(scene)scene.custom={};
@@ -130,7 +141,7 @@ async function select(e,fromHistory=false){
     if(!scene)throw Error('WebGL unavailable');
     const data=await getAssembly(e,signal);
     if(signal.aborted)return;
-    scene.load(e,data);ready=true;showParts();controls(true);$('notice').hidden=true;
+    scene.load(e,data);ready=true;syncReveal();showParts();controls(true);$('notice').hidden=true;
     $('model').style.visibility='visible';draw();axes();
     if(!scene.moving)toast('Static model');
   }catch(err){
@@ -210,7 +221,7 @@ $('zoomIn').onclick=()=>zoom(1.24);$('zoomOut').onclick=()=>zoom(1/1.24);
 $('settingsButton').onclick=()=>settings($('settings').hidden);
 $('closeSettings').onclick=()=>settings(false);
 $('defaults').onclick=()=>{if(scene)scene.custom={};$('opt-preset').value='';setDisplay(Object.assign({},DISPLAY_DEFAULTS))};
-for(const [id,name] of [['front','front'],['topView','top'],['side','right'],['iso','iso']])$(id).onclick=()=>{scene.view(name);draw();axes()};
+for(const [id,name] of [['front','front'],['topView','top'],['side','right'],['iso','iso'],['recommended','home'],['alternate','alternate']])$(id).onclick=()=>{scene.view(name);draw();axes()};
 $('shot').onclick=()=>{
   // Draw and copy in the same task, before the browser clears the canvas.
   draw();
@@ -245,6 +256,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();play(!playing)}
   if(e.key.toLowerCase()==='s'&&!e.repeat)$('random').click();
   if(e.key.toLowerCase()==='r')$('reset').click();
+  if(ready&&e.key.toLowerCase()==='v')$('alternate').click();
   if(e.key.toLowerCase()==='d')$('settingsButton').click();
   if(ready&&e.key.toLowerCase()==='e')setDisplay({style:display.style==='shaded'?'shadedEdges':'shaded'});
   if(ready&&e.key.toLowerCase()==='x')setDisplay({section:!display.section});
@@ -276,7 +288,7 @@ async function init(){
   try{scene=new AtlasScene(canvas,false,display)}catch{canvas.hidden=true}
   syncButtons();
   new ResizeObserver(()=>{scene?.resize();draw()}).observe($('area'));
-  entries=await (await fetch('catalog.json')).json();
+  entries=await (await fetch('catalog.json?v=views1')).json();
   const counts=new Map();
   for(const e of entries)counts.set(e.volume,(counts.get(e.volume)||0)+1);
   const coverage=[];

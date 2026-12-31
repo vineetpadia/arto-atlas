@@ -6,6 +6,7 @@ const OPTIONS=[
   ['style','Style',[['shadedEdges','Shaded with edges'],['shaded','Shaded'],['hiddenEdges','Shaded with hidden edges'],['hidden','Hidden lines removed'],['wireframe','Wireframe'],['xray','X-ray']]],
   ['material','Material',[['satin','Satin'],['metal','Polished metal'],['plastic','Gloss plastic'],['matte','Matte'],['flat','Flat colour']]],
   ['brightness','Brightness',{min:.5,max:1.6,step:.05}],
+  ['reveal','Reveal enclosed parts automatically','check'],
   ['frameOpacity','Frame and housing opacity',{min:.08,max:1,step:.04}]]],
  ['Part colouring',[
   ['colors','Scheme',[['original','Original'],['distinct','Auto: distinct by part'],['motion','Auto: by moving link'],['vivid','Vivid'],['pastel','Pastel'],['colorblind','Colour-blind safe'],['steel','CAD steel'],['white','All white']]]]],
@@ -37,7 +38,7 @@ const PRESETS={
  blueprint:{style:'hidden',background:'blueprint',edgeColor:'#d7e6ff',shadow:false},
  xray:{style:'xray',colors:'vivid'}
 };
-const KEEP=['section','sectionAxis','sectionDepth','sectionFlip','turntable','quality','projection'];
+const KEEP=['reveal','section','sectionAxis','sectionDepth','sectionFlip','turntable','quality','projection'];
 let display=Object.assign({},DISPLAY_DEFAULTS);
 try{
   const stored=JSON.parse(localStorage.getItem('arto-display')||'{}');
@@ -52,6 +53,7 @@ function paintPage(){
 function setDisplay(changes){
   Object.assign(display,changes);storeDisplay();paintPage();syncPanel();
   if(scene){Object.assign(scene.o,display);scene.apply();draw()}
+  if(typeof syncReveal==='function')syncReveal();
   if(typeof syncButtons==='function')syncButtons();
 }
 function syncPanel(){

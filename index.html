@@ -6,12 +6,12 @@
 <meta name="description" content="Explore the mechanics of joints, levers and linkages with interactive 3D models from the Artobolevsky collection.">
 <title>Arto — Mechanism Atlas</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=icons3">
+<link rel="stylesheet" href="style.css?v=views1">
 <script defer src="vendor/three.min.js"></script>
 <script defer src="vendor/fflate.js"></script>
-<script defer src="scene.js?v=rigid1"></script>
-<script defer src="settings.js?v=display1"></script>
-<script defer src="app.js?v=icons3"></script>
+<script defer src="scene.js?v=views1"></script>
+<script defer src="settings.js?v=views1"></script>
+<script defer src="app.js?v=views1"></script>
 </head>
 <body>
 <header>
@@ -35,7 +35,7 @@
  <div id="intro">
   <div class="eyebrow" id="meta"></div>
   <h1 id="title" aria-live="polite">Mechanism Atlas</h1>
-  <div class="row details"><button id="pieces" aria-expanded="false"><i data-i="layers"></i><span id="partCount">Parts</span><i data-i="down"></i></button></div>
+  <div class="row details"><button id="pieces" aria-expanded="false"><i data-i="layers"></i><span id="partCount">Parts</span><i data-i="down"></i></button><button id="reveal" hidden aria-pressed="true">See inside</button></div>
  </div>
  <div id="area">
   <div id="shadow"></div><canvas id="model" aria-label="Interactive 3D mechanism. Drag to rotate, scroll to zoom."></canvas>
@@ -47,10 +47,14 @@
  <div class="camera">
   <button id="zoomIn" data-i="plus" title="Zoom in" aria-label="Zoom in"></button>
   <button id="zoomOut" data-i="minus" title="Zoom out" aria-label="Zoom out"></button>
-  <button id="front" title="Front view (as in the book)" aria-label="Front view">Fr</button>
+  <button id="front" title="Front view" aria-label="Front view">Fr</button>
   <button id="topView" title="Top view" aria-label="Top view">Top</button>
   <button id="side" title="Side view" aria-label="Side view">Side</button>
   <button id="iso" title="Isometric view" aria-label="Isometric view">Iso</button>
+ </div>
+ <div class="camera">
+  <button id="recommended" title="Reset to the recommended view (R)">Recommended</button>
+  <button id="alternate" title="Another angle on this mechanism (V)">Other angle</button>
  </div>
  </div></section>
  <svg id="axes" viewBox="-50 -50 100 100" aria-hidden="true"></svg>

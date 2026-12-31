@@ -2,7 +2,7 @@ const T=THREE;
 // Display options. The settings panel edits these; thumbnails use the defaults.
 const DISPLAY_DEFAULTS={
   style:'shadedEdges',edgeWidth:1.2,edgeColor:'#0b1220',crease:30,tangent:false,silhouette:true,
-  colors:'original',material:'satin',brightness:1,frameOpacity:1,
+  colors:'original',material:'satin',brightness:1,frameOpacity:1,reveal:true,
   background:'white',shadow:false,occlusion:false,axes:false,
   projection:'ortho',quality:2,turntable:false,
   section:false,sectionAxis:'front',sectionDepth:0,sectionFlip:false
@@ -372,6 +372,7 @@ class AtlasScene{
   }
   load(entry,data){
     this.dispose();this.entry=entry;
+    this.revealParts=new Set(entry.home?.slice(3)||[]);
     for(const [name,m,c,vertices,indices] of data.parts){
       const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
       g.setIndex(indices);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
@@ -417,7 +418,11 @@ class AtlasScene{
     const dark=o.background==='dark'||o.background==='blueprint';
     this.body.children.forEach((p,i)=>{
       const frame=p.userData.fixed&&(FRAME.test(p.name)||this.body.children.length<3);
-      let opacity=style==='xray'?.22:frame?o.frameOpacity:1;
+      // Only selected enclosures. Manual sections and drawing modes take priority.
+      const reveal=o.reveal&&!o.section&&this.revealParts.has(i)&&
+        (style==='shaded'||style==='shadedEdges');
+      p.userData.revealed=reveal;
+      let opacity=style==='xray'?.22:reveal?Math.min(.16,o.frameOpacity):frame?o.frameOpacity:1;
       let color=colors[i];
       const flat=o.material==='flat'||style==='hidden';
       if(style==='hidden')color={dark:'#1a2334',blueprint:'#12386b'}[o.background]||'#ffffff';
@@ -437,7 +442,7 @@ class AtlasScene{
         p.add(...makeEdges(p.geometry,p.userData.segments,this.lines,this.hiddenLines));
       }
       if(p.children[0]){
-        p.children[0].visible=wantsEdges;
+        p.children[0].visible=wantsEdges&&!reveal;
         p.children[1].visible=style==='hiddenEdges'||style==='xray';
       }
     });
@@ -465,7 +470,10 @@ class AtlasScene{
     if(tilt)this.root.quaternion.copy(this.basis()).premultiply(new T.Quaternion().setFromEuler(new T.Euler(...tilt)));
     else{
       const e=this.entry;
-      if(e.view)this.root.quaternion.copy(this.basis()).premultiply(new T.Quaternion().setFromEuler(new T.Euler(.24,-.30,0)));
+      // Home and alternate are relative to the drawing basis, never the current orbit.
+      const angles=name==='alternate'&&e.alternate?e.alternate:e.home;
+      if(angles)this.root.quaternion.copy(this.basis()).premultiply(new T.Quaternion().setFromEuler(new T.Euler(...angles.slice(0,3))));
+      else if(e.view)this.root.quaternion.copy(this.basis()).premultiply(new T.Quaternion().setFromEuler(new T.Euler(.24,-.30,0)));
       else this.root.rotation.set(...(e.flat?[.24,-.30,.06]:e.volume===2?[-1.03,.18,-.55]:[.47,-.59,.02]));
     }
     this.measure();this.resize();
