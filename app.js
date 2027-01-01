@@ -134,7 +134,7 @@ async function select(e,fromHistory=false){
   if(!fromHistory&&location.hash!=='#'+e.id)history.pushState(null,'','#'+e.id);
   $('meta').innerHTML='Volume '+volumeNames[e.volume]+'<span></span>No. '+pad(e.id);
   document.title=e.title+' · Arto';$('title').textContent=e.title;
-  const studyNotes={3383:'The load returns to its starting height at replay.',3318:'The carrier advances 375.65° and resets at replay.',4647:'Float cord and electrical connections are not shown.',4650:'Float cords and electrical connections are not shown.',4651:'The meter receives an amplified electrical signal. Wiring is not shown.'};
+  const studyNotes={4714:'The drum selects transformer taps. Electrical connections are not shown.',3383:'The load returns to its starting height at replay.',3318:'The carrier advances 375.65° and resets at replay.',4647:'Float cord and electrical connections are not shown.',4650:'Float cords and electrical connections are not shown.',4651:'The meter receives an amplified electrical signal. Wiring is not shown.'};
   if(studyNotes[e.id]){
     const note=document.createElement('small');note.style.cssText='display:block;font:400 12px/1.35 system-ui;letter-spacing:0;margin-top:3px';
     note.textContent=studyNotes[e.id];$('title').append(note);
@@ -171,6 +171,7 @@ let last=0;
 function tick(now){
   let dirty=false;
   if(playing){
+    scrubTurn=null;
     phase+=Math.min(70,now-last)*Number($('speed').value)/6500;
     if(!scene.continuous)phase%=1;
     timeline();dirty=true;
@@ -230,11 +231,11 @@ $('play').onclick=()=>play(!playing);
 let scrubTurn=null;
 $('time').oninput=()=>{
   play(false);
-  if(scrubTurn===null)scrubTurn=scene.continuous?Math.max(0,Math.ceil(phase)-1):0;
+  if(scrubTurn===null)scrubTurn=scene.continuous&&phase>1?Math.floor(phase):0;
   phase=scrubTurn+$('time').value/1000;
   timeline($('time').value/1000);draw();
 };
-$('time').onchange=()=>{scrubTurn=null};
+// Paused keyboard seeks retain the selected revolution at both endpoints.
 $('restart').onclick=()=>{scrubTurn=null;phase=0;timeline();draw()};
 $('reset').onclick=()=>{scene.home();draw();axes()};
 $('zoomIn').onclick=()=>zoom(1.24);$('zoomOut').onclick=()=>zoom(1/1.24);
@@ -308,7 +309,7 @@ async function init(){
   try{scene=new AtlasScene(canvas,false,display)}catch{canvas.hidden=true}
   syncButtons();
   new ResizeObserver(()=>{scene?.resize();draw()}).observe($('area'));
-  entries=await (await fetch('catalog.json?v=atlas4325')).json();
+  entries=await (await fetch('catalog.json?v=atlas4337')).json();
   const counts=new Map();
   for(const e of entries)counts.set(e.volume,(counts.get(e.volume)||0)+1);
   const coverage=[];
