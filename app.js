@@ -310,7 +310,7 @@ async function init(){
   try{scene=new AtlasScene(canvas,false,display)}catch{canvas.hidden=true}
   syncButtons();
   new ResizeObserver(()=>{scene?.resize();draw()}).observe($('area'));
-  entries=await (await fetch('catalog.json?v=atlas4373')).json();
+  entries=await (await fetch('catalog.json?v=atlas4385')).json();
   const counts=new Map();
   for(const e of entries)counts.set(e.volume,(counts.get(e.volume)||0)+1);
   const coverage=[];
