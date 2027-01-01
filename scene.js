@@ -360,8 +360,36 @@ class AtlasScene{
     this.zoom=1;this.pan={x:0,y:0};this.custom={};
   }
   pose(fraction){
-    const t=Math.min(1,Math.max(0,fraction));
-    for(const p of this.body.children)sampleMotion(p,t,this.q,this.vec);
+    const elapsed=Math.max(0,fraction), t=this.continuous&&elapsed>1?elapsed%1:Math.min(1,elapsed);
+    for(const p of this.body.children){
+      const {cycle,orbit}=p.userData;
+      if(orbit){
+        // Train rotation moves the ball centre; spin about its own axis moves the surface.
+        const turn=2*Math.PI*elapsed;
+        this.q.setFromAxisAngle(orbit.shaft,turn*orbit.rate);
+        p.quaternion.setFromAxisAngle(orbit.axis,turn*orbit.spin).premultiply(this.q);
+        p.position.copy(orbit.center).applyQuaternion(this.q)
+          .sub(this.vec.copy(orbit.center).applyQuaternion(p.quaternion));
+      }else if(cycle){
+        const [intro,period]=cycle;
+        const u=elapsed<intro?elapsed:intro+(elapsed-intro)%period;
+        sampleMotion(p,u/(intro+period),this.q,this.vec);
+      }else sampleMotion(p,t,this.q,this.vec);
+    }
+  }
+  // Crop straight, constant-section feed bars to the drawing window. The original
+  // track still advances at full speed; the recycled ends stay outside the view.
+  framePose(t){
+    this.pose(t);
+    if(!this.entry.feed)return;
+    const [left,right,...indices]=this.entry.feed;
+    for(const i of indices){
+      const p=this.body.children[i],{min,max}=p.geometry.boundingBox;
+      const lo=Math.max(left,min.x+p.position.x),hi=Math.min(right,max.x+p.position.x);
+      p.userData.offscreen=hi<=lo;
+      p.visible=!p.userData.offscreen&&!p.userData.hidden;
+      if(hi>lo){p.scale.x=(hi-lo)/(max.x-min.x);p.position.x=lo-p.scale.x*min.x}
+    }
   }
   dispose(){
     for(const p of this.body.children){
@@ -371,17 +399,22 @@ class AtlasScene{
     this.body.clear();
   }
   load(entry,data){
-    this.dispose();this.entry=entry;
+    this.dispose();this.entry=entry;this.sectionBounds=null;
     this.revealParts=new Set(entry.home?.slice(3)||[]);
     for(const [name,m,c,vertices,indices] of data.parts){
       const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
       g.setIndex(indices);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
       const p=new T.Mesh(g,new T.MeshStandardMaterial());p.name=name;p.userData.track=data.tracks[m];
       p.userData.times=data.times?.[m];
+      p.userData.cycle=data.cycles?.[m];
+      const orbit=data.orbits?.[m];
+      if(orbit)p.userData.orbit={shaft:new T.Vector3(1,0,0),axis:new T.Vector3().fromArray(orbit).normalize(),
+        center:new T.Vector3().fromArray(orbit,3),spin:orbit[6],rate:orbit[7]};
       p.userData.source=palette[c]||c;p.userData.group=m;
       p.userData.fixed=data.tracks[m].length===1;
       this.body.add(p);
     }
+    this.continuous=!!(Object.keys(data.cycles||{}).length||Object.keys(data.orbits||{}).length);
     this.moving=data.tracks.some(t=>t.length>1);
     this.apply();this.home();
   }
@@ -481,14 +514,21 @@ class AtlasScene{
   home(){this.view('home')}
   measure(){
     const box=new T.Box3(),b=new T.Box3();
+    // Section controls use the model's swept bounds, not its projected camera fit.
+    const local=this.sectionBounds?null:new T.Box3();
     this.body.position.set(0,0,0);
     for(let i=0;i<=(this.thumb?0:24);i++){
-      this.pose(i/24);this.root.updateMatrixWorld(true);
-      for(const p of this.body.children)box.union(b.copy(p.geometry.boundingBox).applyMatrix4(p.matrixWorld));
+      this.framePose(i/24);this.root.updateMatrixWorld(true);
+      for(const p of this.body.children){
+        if(p.userData.offscreen)continue;
+        box.union(b.copy(p.geometry.boundingBox).applyMatrix4(p.matrixWorld));
+        if(local)local.union(b.copy(p.geometry.boundingBox).applyMatrix4(p.matrix));
+      }
     }
+    if(local)this.sectionBounds={center:local.getCenter(new T.Vector3()),span:local.getSize(new T.Vector3()).length()};
     this.center.copy(box.getCenter(new T.Vector3())).applyQuaternion(this.root.quaternion.clone().invert());
     this.body.position.copy(this.center).negate();
-    this.size=box.getSize(new T.Vector3());this.pose(0);
+    this.size=box.getSize(new T.Vector3());this.framePose(0);
   }
   resize(){
     const w=this.canvas.clientWidth,h=this.canvas.clientHeight;
@@ -514,14 +554,14 @@ class AtlasScene{
   draw(t){
     if(!this.entry)return;
     const o=this.o;
-    this.pose(t);
+    this.framePose(t);
     this.root.updateMatrixWorld(true);
     if(o.section){
       // The kept half is fixed to the model, so orbiting never changes the cut.
       const basis=this.basis().invert();
       const axis={front:new T.Vector3(0,0,1),side:new T.Vector3(1,0,0),top:new T.Vector3(0,1,0)}[o.sectionAxis].applyQuaternion(basis);
       const normal=axis.multiplyScalar(o.sectionFlip?1:-1);
-      const point=this.center.clone().addScaledVector(normal,-o.sectionDepth*this.size.length()/200);
+      const point=this.sectionBounds.center.clone().addScaledVector(normal,-o.sectionDepth*this.sectionBounds.span/200);
       this.section.plane.setFromNormalAndCoplanarPoint(normal,point).applyMatrix4(this.body.matrixWorld);
     }
     for(const p of this.body.children){

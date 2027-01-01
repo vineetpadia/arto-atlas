@@ -89,6 +89,7 @@ function play(on){
   $('play').setAttribute('aria-label',playing?'Pause':'Play');
 }
 function syncReveal(){
+  $('restart').hidden=!ready||!scene?.continuous;
   const el=$('reveal');
   el.hidden=!ready||!scene?.revealParts?.size||display.section||!['shadedEdges','shaded'].includes(display.style);
   pressed('reveal',display.reveal);
@@ -102,11 +103,11 @@ function showParts(){
   $('partList').replaceChildren();
   for(const p of scene.body.children){
     const label=document.createElement('label'),box=document.createElement('input'),colour=document.createElement('input');
-    box.type='checkbox';box.checked=p.visible;
+    box.type='checkbox';box.checked=!p.userData.hidden;
     colour.type='color';colour.className='swatch';colour.title='Change colour';
     colour.value='#'+p.material.color.getHexString();
     label.append(box,colour,document.createTextNode(p.name));
-    box.onchange=()=>{p.visible=box.checked;draw()};
+    box.onchange=()=>{p.userData.hidden=!box.checked;p.visible=box.checked;draw()};
     colour.oninput=()=>{scene.custom[p.name]=colour.value;scene.apply();draw()};
     $('partList').append(label);
   }
@@ -122,7 +123,7 @@ function controls(on){
 }
 async function select(e,fromHistory=false){
   if(!e)return;
-  showLibrary(false);parts(false);play(false);phase=0;ready=false;controls(false);timeline();
+  showLibrary(false);parts(false);play(false);phase=0;scrubTurn=null;ready=false;controls(false);timeline();
   syncReveal();
   controller?.abort();const {signal}=controller=new AbortController();
   active?.el.classList.remove('active');active?.el.removeAttribute('aria-current');
@@ -154,16 +155,20 @@ function advance(step){
   const index=visible.indexOf(active),n=visible.length;
   if(n)select(visible[index<0?(step>0?0:n-1):(index+step+n)%n]);
 }
-function timeline(){
-  $('time').value=Math.round(phase*1000);
-  $('time').style.setProperty('--pct',phase*100+'%');
-  $('progress').textContent=Math.round(phase*100)+'%';
+function timeline(turn=phase>1?phase%1:phase){
+  $('time').value=Math.round(turn*1000);
+  $('time').style.setProperty('--pct',turn*100+'%');
+  $('progress').textContent=Math.round(turn*100)+'%';
 }
 function draw(){if(ready)scene.draw(phase)}
 let last=0;
 function tick(now){
   let dirty=false;
-  if(playing){phase=(phase+Math.min(70,now-last)*Number($('speed').value)/6500)%1;timeline();dirty=true}
+  if(playing){
+    phase+=Math.min(70,now-last)*Number($('speed').value)/6500;
+    if(!scene.continuous)phase%=1;
+    timeline();dirty=true;
+  }
   if(display.turntable&&ready&&!pointers.size){
     scene.root.rotateOnWorldAxis(new T.Vector3(0,1,0),Math.min(70,now-last)*.0004);dirty=true;axes();
   }
@@ -215,7 +220,16 @@ $('random').onclick=()=>{
   if(choices.length)select(choices[Math.floor(Math.random()*choices.length)]);
 };
 $('play').onclick=()=>play(!playing);
-$('time').oninput=()=>{play(false);phase=$('time').value/1000;timeline();draw()};
+// Keep the current revolution while dragging, including after touching 100%.
+let scrubTurn=null;
+$('time').oninput=()=>{
+  play(false);
+  if(scrubTurn===null)scrubTurn=scene.continuous?Math.max(0,Math.ceil(phase)-1):0;
+  phase=scrubTurn+$('time').value/1000;
+  timeline($('time').value/1000);draw();
+};
+$('time').onchange=()=>{scrubTurn=null};
+$('restart').onclick=()=>{scrubTurn=null;phase=0;timeline();draw()};
 $('reset').onclick=()=>{scene.home();draw();axes()};
 $('zoomIn').onclick=()=>zoom(1.24);$('zoomOut').onclick=()=>zoom(1/1.24);
 $('settingsButton').onclick=()=>settings($('settings').hidden);
@@ -233,7 +247,7 @@ $('shot').onclick=()=>{
 };
 $('pieces').onclick=()=>parts($('parts').hidden);
 $('closeParts').onclick=()=>parts(false);
-$('allParts').onclick=()=>{for(const p of scene.body.children)p.visible=true;showParts();draw()};
+$('allParts').onclick=()=>{for(const p of scene.body.children){p.userData.hidden=false;p.visible=true}showParts();draw()};
 
 $('info').onclick=()=>{play(false);$('about').showModal()};
 $('closeInfo').onclick=()=>$('about').close();
@@ -288,7 +302,7 @@ async function init(){
   try{scene=new AtlasScene(canvas,false,display)}catch{canvas.hidden=true}
   syncButtons();
   new ResizeObserver(()=>{scene?.resize();draw()}).observe($('area'));
-  entries=await (await fetch('catalog.json?v=views2')).json();
+  entries=await (await fetch('catalog.json?v=turns1')).json();
   const counts=new Map();
   for(const e of entries)counts.set(e.volume,(counts.get(e.volume)||0)+1);
   const coverage=[];

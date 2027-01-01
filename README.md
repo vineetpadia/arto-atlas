@@ -31,6 +31,8 @@ Where a casing obscures the mechanism, **See inside** makes selected parts trans
 
 ## Playback
 
+Some bearings and indexing mechanisms need several shaft turns to repeat. Their time slider follows the current revolution; use **Restart** in Display to return to the first turn. No. 15 settles once after starting. No. 537 shows the feed strip through a fixed window so the recycled ends stay out of sight. The stock is pre-slotted; the animation does not simulate fracture.
+
 Rigid parts follow a screw motion between poses so a rotating shaft stays on its axis. Some assemblies use extra samples near rapid changes. On cropped chain runs, a link leaving one end reappears at the other without crossing through the wheel. A cycle may still restart from a different end pose. These animations do not simulate contact forces.
 
 ## Local preview
