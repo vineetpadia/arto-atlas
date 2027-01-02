@@ -374,6 +374,16 @@ class AtlasScene{
         const [intro,period]=cycle;
         const u=elapsed<intro?elapsed:intro+(elapsed-intro)%period;
         sampleMotion(p,u/(intro+period),this.q,this.vec);
+        // A clutch can advance by a non-integer pitch count. Carry completed
+        // cycles about the fixed shaft instead of snapping back at the seam.
+        if(cycle.length===5 && elapsed>=intro+period){
+          const [, ,advance,cx,cz]=cycle;
+          const angle=advance*Math.floor((elapsed-intro)/period);
+          this.q.set(0,Math.sin(angle/2),0,Math.cos(angle/2));
+          const pivot=this.vec.set(cx,0,cz);
+          p.position.sub(pivot).applyQuaternion(this.q).add(pivot);
+          p.quaternion.premultiply(this.q);
+        }
       }else sampleMotion(p,t,this.q,this.vec);
     }
   }

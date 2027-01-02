@@ -2,7 +2,7 @@
 
 [Open the interactive atlas](https://vineetpadia.github.io/arto-atlas/)
 
-Explore 4,385 animated CAD studies based on I. I. Artobolevsky’s *Mechanisms in Modern Engineering Design*, across Volumes I–V. Volume I contains 912 studies, Volume II 1,166, Volume III 605, Volume IV 583 and Volume V 1,119. Coverage of Volumes II–V is partial. The gallery contains rendered models and animation data, not book scans or private review notes. The models are illustrative drafts with estimated dimensions and sampled motion. They are unsuitable for fabrication or engineering analysis.
+Explore 4,403 animated CAD studies based on I. I. Artobolevsky’s *Mechanisms in Modern Engineering Design*, across Volumes I–V. Volume I contains 912 studies, Volume II 1,166, Volume III 611, Volume IV 589 and Volume V 1,125. Coverage of Volumes II–V is partial. The gallery contains rendered models and animation data, not book scans or private review notes. The models are illustrative drafts with estimated dimensions and sampled motion. They are unsuitable for fabrication or engineering analysis.
 
 Some studies illustrate a possible reconstruction rather than the printed dimensions. In particular, 747 and 748 use adjusted rocker lengths to demonstrate approximate dwell, and 3306 uses an inferred reversing input to show oscillation. Hydraulic motions illustrate valve sequences, not simulated pressure responses.
 
