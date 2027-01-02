@@ -121,6 +121,12 @@ function controls(on){
   for(const k of ['pieces','zoomIn','zoomOut','reset','front','topView','side','iso','recommended','alternate','shot'])$(k).disabled=!on;
   for(const k of ['time','play','speed'])$(k).disabled=!on||!scene?.moving;
 }
+let descriptions={}, studyId;
+function showDescription(){
+  const text=descriptions[studyId];
+  $('description').textContent=text||'';
+  $('how').hidden=!text;
+}
 async function select(e,fromHistory=false){
   if(!e)return;
   showLibrary(false);parts(false);play(false);phase=0;scrubTurn=null;ready=false;controls(false);timeline();
@@ -141,6 +147,8 @@ async function select(e,fromHistory=false){
     note.textContent=studyNote;$('title').append(note);
   }
   $('title').classList.toggle('long',e.title.length>35);
+  studyId=e.id;
+  showDescription();
   $('partCount').textContent=e.parts+(e.parts===1?' part':' parts');
   $('notice').hidden=true;$('model').style.visibility='hidden';
   $('fallback').src='thumbs/'+e.id+'.webp?v='+e.version+'-views2';$('fallback').hidden=true;
@@ -310,6 +318,15 @@ async function init(){
   try{scene=new AtlasScene(canvas,false,display)}catch{canvas.hidden=true}
   syncButtons();
   new ResizeObserver(()=>{scene?.resize();draw()}).observe($('area'));
+  $('how').open=matchMedia('(min-width: 760px) and (min-height: 650px)').matches;
+  new ResizeObserver(()=>{
+    const top=$('intro').offsetTop+$('intro').offsetHeight+8;
+    $('area').style.top=$('how').offsetHeight?top+'px':'';
+    if($('pieces').getAttribute('aria-expanded')==='true')$('parts').style.top=top+'px';
+  }).observe($('intro'));
+  fetch('descriptions.json?v=how1').then(r=>r.json()).then(data=>{
+    descriptions=data;showDescription();
+  }).catch(()=>{/* The model remains usable without the optional text. */});
   entries=await (await fetch('catalog.json?v=atlas4403')).json();
   const counts=new Map();
   for(const e of entries)counts.set(e.volume,(counts.get(e.volume)||0)+1);

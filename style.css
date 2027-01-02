@@ -143,3 +143,12 @@ body[data-bg=blueprint] main{background:linear-gradient(#ffffff12 1px,transparen
 body[data-bg=dark] :is(#intro h1,#intro .details,#intro .details button,.hint),body[data-bg=blueprint] :is(#intro h1,#intro .details,#intro .details button,.hint){color:#e6eefb}
 body[data-bg=dark] .eyebrow,body[data-bg=blueprint] .eyebrow{color:#8db4ff}
 body[data-bg=dark] #intro button:hover,body[data-bg=blueprint] #intro button:hover{background:#ffffff1c}
+#how{grid-column:1/-1;max-width:64ch;font:14px/1.45 system-ui;pointer-events:auto;color:#34445c}
+#how summary{cursor:pointer;width:fit-content;font-weight:650;padding:4px 0;color:#164fc5}
+#how p{margin:0;max-height:20vh;overflow:auto;overscroll-behavior:contain}
+body:is([data-bg=dark],[data-bg=blueprint]) #how{color:#e6eefb}
+body:is([data-bg=dark],[data-bg=blueprint]) #how summary{color:#a8caff}
+@media(max-width:360px), (max-height:700px){#how p{max-height:4.35em}}
+@media(max-width:360px){body:not(.tuning) #stage:has(#how:not([hidden])) #area{bottom:135px}}
+@media(max-height:500px){#how p{max-height:15vh}}
+@media(max-width:800px){body.tuning #how{display:none}}
